@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Cờ vua</title>
-<meta name="claude:search" content="Cờ vua 3D toàn màn hình chơi ngay trên trình duyệt, menu cài đặt trượt ra từ cạnh trái, ẩn hiện bằng tay nắm hoặc phím M: bàn cờ nhựa trắng xanh đặt trên bàn đá công viên, nắng xuyên qua tán lá, quân cờ tiện tròn bóng loáng. Đấu với máy ba mức Dễ, Vừa, Khó hoặc hai người chung một máy; chạm hoặc kéo quân, có đi lại, gợi ý, xoay bàn, đổi góc nhìn, phóng to thu nhỏ và chơi toàn màn hình. Quân cờ rơi nảy xuống bàn khi bắt đầu, lá vàng rơi, vua đổ khi bị chiếu hết. Khi ăn quân, hai quân cầm kiếm, giáo, khiên lao vào giao chiến có tia lửa và tiếng kim loại. 3D chess game against the computer.">
+<meta name="claude:search" content="Cờ vua 3D toàn màn hình chơi ngay trên trình duyệt, menu cài đặt trượt ra từ cạnh trái, ẩn hiện bằng tay nắm hoặc phím M; hết ván hiện thông báo thắng, thua hoặc hòa rồi tự sang ván mới: bàn cờ nhựa trắng xanh đặt trên bàn đá công viên, nắng xuyên qua tán lá, quân cờ tiện tròn bóng loáng. Đấu với máy ba mức Dễ, Vừa, Khó hoặc hai người chung một máy; chạm hoặc kéo quân, có đi lại, gợi ý, xoay bàn, đổi góc nhìn, phóng to thu nhỏ và chơi toàn màn hình. Quân cờ rơi nảy xuống bàn khi bắt đầu, lá vàng rơi, vua đổ khi bị chiếu hết. Khi ăn quân, hai quân cầm kiếm, giáo, khiên lao vào giao chiến có tia lửa và tiếng kim loại. 3D chess game against the computer.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Be+Vietnam+Pro:wght@400;500;700&family=Noto+Sans+Symbols+2&display=swap" rel="stylesheet">
@@ -97,6 +97,17 @@ body.menu #handle svg{transform:rotate(180deg)}
 @media(max-width:900px){#handle{display:none}}
 @media(max-width:600px){#ltools{max-width:calc(100% - 24px);top:calc(max(12px,env(safe-area-inset-top)) + 52px)}}
 @media(prefers-reduced-motion:reduce){.panel,#handle,#handle svg{transition:none}}
+#endbox{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:16px;background:rgba(12,14,10,.5)}
+#endbox .card{width:min(420px,100%);background:var(--panel);border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:28px 24px 22px;text-align:center;box-shadow:0 30px 70px rgba(0,0,0,.6)}
+#endI{width:88px;height:88px;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;background:var(--cream);font:58px/1 var(--sym)}
+#endI.b{background:#3a4031}
+#endI.d{font:700 44px/1 'Playfair Display',Georgia,serif;color:#1d2417}
+#endT{font:700 clamp(32px,6vw,42px)/1.1 'Playfair Display',Georgia,serif;margin:0 0 8px}
+#endS{margin:0 0 6px;color:var(--mute)}
+#endC{margin:0 0 18px;font-size:15px}
+#endC b{color:var(--acc)}
+#endbox .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media(prefers-reduced-motion:no-preference){#endbox:not([hidden]) .card{animation:pop .35s cubic-bezier(.2,1.4,.4,1)}@keyframes pop{from{transform:scale(.8);opacity:0}to{transform:none;opacity:1}}}
 </style>
 </head>
 <body>
@@ -144,6 +155,11 @@ body.menu #handle svg{transform:rotate(180deg)}
     <div class="mv"><h2>Nước đi</h2><ol id="moves"></ol></div>
   </aside>
 </main>
+<div id="endbox" hidden><div class="card" role="alertdialog" aria-labelledby="endT" aria-describedby="endS">
+  <div id="endI"></div><h2 id="endT"></h2><p id="endS"></p>
+  <p id="endC">Ván mới tự bắt đầu sau <b id="endN">6</b> giây</p>
+  <div class="row"><button class="b main" id="endNew">Ván mới ngay</button><button class="b" id="endStay">Xem lại bàn cờ</button></div>
+</div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 {
@@ -597,6 +613,11 @@ function clang(big){
       gn.gain.setValueAtTime(.1,t);gn.gain.exponentialRampToValueAtTime(.0005,t+(big?.7:.45));o.connect(gn);gn.connect(AC.destination);o.start(t);o.stop(t+.8)}
     noise(.05,3000,1.2)}catch(e){}
 }
+function chime(up){
+  if(!AC)return;
+  try{const t=AC.currentTime;(up?[523,659,784,1047]:[440,370,311,262]).forEach((f,i)=>{const o=AC.createOscillator(),gn=AC.createGain();o.type='triangle';o.frequency.value=f;
+    gn.gain.setValueAtTime(.0001,t+i*.13);gn.gain.exponentialRampToValueAtTime(.18,t+i*.13+.02);gn.gain.exponentialRampToValueAtTime(.0001,t+i*.13+.5);o.connect(gn);gn.connect(AC.destination);o.start(t+i*.13);o.stop(t+i*.13+.55)})}catch(e){}
+}
 function thud(){
   if(!AC)return;
   try{const t=AC.currentTime,o=AC.createOscillator(),gn=AC.createGain();o.frequency.setValueAtTime(120,t);o.frequency.exponentialRampToValueAtTime(40,t+.3);
@@ -633,6 +654,7 @@ function commit(m){
   const s=cur(),all=legal(s),by=s.turn,n=play(s,m);
   g.log.push({m,san:san(s,m,all)});g.hist.push(n);g.keys.push(key(n));
   sel=-1;hintMv=null;animate(m,by);render();save();aiTurn();
+  if(result())scheduleEnd();
 }
 const aiNow=()=>g.mode==='ai'&&cur().turn!==g.human&&!result();
 function aiTurn(){
@@ -754,9 +776,34 @@ $('#close').onclick=()=>{setMenu(false);$('#menuB').focus()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('menu'))setMenu(false);if((e.key==='m'||e.key==='M')&&!e.ctrlKey&&!e.metaKey&&!e.altKey)setMenu(!document.body.classList.contains('menu'))});
 {let s=null;try{s=localStorage.getItem('chess-menu')}catch(e){}setMenu(innerWidth>900&&s!=='0',true)}
 
-$('#new').onclick=()=>{if(busy||fights)return;audioInit();newGame(true);syncAll(true);render();save();aiTurn()};
+let endTok=0,endIv=null;
+function hideEnd(){endTok++;clearInterval(endIv);$('#endbox').hidden=true}
+function scheduleEnd(){
+  const tok=++endTok;
+  const go=()=>{if(tok!==endTok)return;if(tweens.length||fights||busy){setTimeout(go,100);return}
+    setTimeout(()=>{if(tok===endTok&&result())showEnd(tok)},RM?300:1500)};
+  go();
+}
+function showEnd(tok){
+  const s=cur(),res=result(),mate=inCheck(s)&&!legal(s).length,win=opp(s.turn),I=$('#endI');
+  let title,up=true;
+  if(mate){if(g.mode==='ai'){up=win===g.human;title=up?'Anh thắng!':'Anh thua rồi'}else title=NM[win]+' thắng!';
+    I.className='pc '+win;I.textContent=GL.K;$('#endS').textContent='Chiếu hết sau '+Math.ceil(g.log.length/2)+' nước.'}
+  else{title='Hòa cờ';I.className='d';I.textContent='½';
+    const r=res.t.replace(/^Hòa: /,'');$('#endS').textContent=r.charAt(0).toUpperCase()+r.slice(1)+(res.sub?'. '+res.sub:'.')}
+  $('#endT').textContent=title;chime(up);
+  $('#endbox').hidden=false;$('#endNew').focus();
+  let n=6;$('#endN').textContent=n;clearInterval(endIv);
+  endIv=setInterval(()=>{if(tok!==endTok){clearInterval(endIv);return}n--;$('#endN').textContent=Math.max(0,n);if(n<=0){clearInterval(endIv);startNew()}},1000);
+}
+function startNew(){hideEnd();newGame(true);syncAll(true);render();save();aiTurn()}
+$('#endNew').onclick=()=>{audioInit();startNew()};
+$('#endStay').onclick=()=>{hideEnd();$('#menuB').focus()};
+$('#endbox').addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();hideEnd()}});
+$('#new').onclick=()=>{if(busy||fights)return;audioInit();startNew()};
 $('#undo').onclick=()=>{
   if(busy||fights||!g.log.length)return;
+  hideEnd();
   const pop=()=>{g.hist.pop();g.log.pop();g.keys.pop()};
   pop();if(g.mode==='ai'&&cur().turn!==g.human&&g.log.length)pop();
   sel=-1;hintMv=null;syncAll();render();save();aiTurn();
@@ -785,6 +832,7 @@ function start(data){
   let d=data&&data.mv?data:null;
   if(!d){try{d=JSON.parse(localStorage.getItem('chess-v1')||'null')}catch(e){d=null}}
   load(d);syncAll(true);render();requestAnimationFrame(frame);aiTurn();
+  if(result())scheduleEnd();
   if(document.fonts)document.fonts.ready.then(drawBoard);
 }
 if(window.claude&&window.claude.hot&&window.claude.hot.snapshot)window.claude.hot.snapshot(snap);
