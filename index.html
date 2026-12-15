@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Cờ vua</title>
-<meta name="claude:search" content="Cờ vua 3D toàn màn hình chơi ngay trên trình duyệt, menu cài đặt trượt ra từ cạnh trái, ẩn hiện bằng tay nắm hoặc phím M; hết ván hiện thông báo thắng, thua hoặc hòa rồi tự sang ván mới: bàn cờ nhựa trắng xanh đặt trên bàn đá giữa đỉnh núi, nhìn xuống biển mây, núi đá vôi, rừng thông, thác nước và dãy núi tuyết xa, quân cờ pha lê giác cạnh lấp lánh, trắng trong và tím thẫm. Đấu với máy ba mức Dễ, Vừa, Khó hoặc hai người chung một máy; chạm hoặc kéo quân, có đi lại, gợi ý, xoay bàn, đổi góc nhìn, phóng to thu nhỏ và chơi toàn màn hình. Quân cờ rơi nảy xuống bàn khi bắt đầu, cánh hoa đào bay, chim lượn, vua đổ khi bị chiếu hết. Khi ăn quân, mỗi loại quân có vũ khí và tuyệt chiêu riêng: Tốt đâm liên hoàn, Mã phi thương, Tượng cầu lửa, Xe địa chấn, Hậu song kiếm, Vua gọi cột sáng. Quân bị ăn vỡ tan thành mảnh. 3D chess game against the computer.">
+<meta name="claude:search" content="Cờ vua 3D toàn màn hình chơi ngay trên trình duyệt, menu cài đặt trượt ra từ cạnh trái, ẩn hiện bằng tay nắm hoặc phím M; hết ván hiện thông báo thắng, thua hoặc hòa rồi tự sang ván mới: bàn cờ nhựa trắng xanh đặt trên bàn đá giữa đỉnh núi, nhìn xuống biển mây, núi đá vôi, rừng thông, thác nước và dãy núi tuyết xa, quân cờ là nhân vật pha lê giác cạnh lấp lánh (lính, kỵ sĩ, pháp sư, người khổng lồ tháp, hoàng hậu, nhà vua), trắng trong và tím thẫm. Đấu với máy ba mức Dễ, Vừa, Khó hoặc hai người chung một máy; chạm hoặc kéo quân, có đi lại, gợi ý, xoay bàn, đổi góc nhìn, phóng to thu nhỏ và chơi toàn màn hình. Quân cờ rơi nảy xuống bàn khi bắt đầu, cánh hoa đào bay, chim lượn, vua đổ khi bị chiếu hết. Khi ăn quân, mỗi loại quân có vũ khí và tuyệt chiêu riêng: Tốt đâm liên hoàn, Mã phi thương, Tượng cầu lửa, Xe địa chấn, Hậu song kiếm, Vua gọi cột sáng. Quân bị ăn vỡ tan thành mảnh. 3D chess game against the computer.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Be+Vietnam+Pro:wght@400;500;700&family=Noto+Sans+Symbols+2&display=swap" rel="stylesheet">
@@ -524,24 +524,82 @@ const EDGE={w:new THREE.LineBasicMaterial({color:C3(0xf4fbff),transparent:true,o
 const edgesOf=g=>{if(!EG.has(g))EG.set(g,new THREE.EdgesGeometry(g,24));return EG.get(g)};
 const base=r=>[[0,0],[r,0],[r,.05],[r-.03,.09],[r-.01,.12],[r-.07,.17]];
 const box=(w,h,d)=>new THREE.BoxGeometry(w,h,d);
-const GEO={
-  P:[{g:lathe([...base(.3),[.14,.25],[.12,.38],[.19,.41],[.19,.44],[.1,.47],[0,.48]])},{g:new THREE.IcosahedronGeometry(.15,1),p:[0,.6,0]}],
-  R:[{g:lathe([...base(.33),[.21,.24],[.19,.56],[.25,.61],[.26,.75],[.17,.75],[.17,.7],[0,.7]])}],
-  B:[{g:lathe([...base(.31),[.15,.27],[.11,.55],[.2,.6],[.2,.63],[.1,.66],[.16,.75],[.17,.84],[.12,.95],[.05,1.0],[0,1.02]])},{g:new THREE.OctahedronGeometry(.06,0),p:[0,1.06,0]}],
-  Q:[{g:lathe([...base(.34),[.16,.3],[.12,.72],[.24,.78],[.24,.82],[.14,.85],[.2,1.0],[.24,1.08],[.18,1.09],[0,1.06]])},{g:new THREE.OctahedronGeometry(.085,0),p:[0,1.15,0]}],
-  K:[{g:lathe([...base(.35),[.17,.3],[.13,.8],[.25,.86],[.25,.9],[.15,.92],[.2,1.08],[.23,1.14],[0,1.16]])},{g:box(.07,.28,.07),p:[0,1.3,0]},{g:box(.22,.07,.07),p:[0,1.32,0]}],
-  N:[{g:lathe([...base(.33),[.22,.22],[.2,.26],[0,.27]])}]
+// ---- character figures (front faces +z), merged into one geometry per kind
+const _m4=new THREE.Matrix4(),_q=new THREE.Quaternion(),_e=new THREE.Euler(),_s=new THREE.Vector3(),_p=new THREE.Vector3();
+function fig(){const L=[];const f={
+  add(g,p,r,s){_e.set(...(r||[0,0,0]));_q.setFromEuler(_e);_s.set(...(s||[1,1,1]));_p.set(...(p||[0,0,0]));L.push([g,new THREE.Matrix4().compose(_p.clone(),_q.clone(),_s.clone())]);return f},
+  cyl(rt,rb,h,y,x,z,seg,r){return f.add(new THREE.CylinderGeometry(rt,rb,h,seg||10),[x||0,y+h/2,z||0],r)},
+  ball(r,p,s,d){return f.add(new THREE.IcosahedronGeometry(r,d==null?1:d),p,null,s)},
+  lat(pts,seg,p,r){return f.add(new THREE.LatheGeometry(pts.map(([x,y])=>new THREE.Vector2(x,y)),seg||12),p,r)},
+  limb(a,b,r){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),d=B.clone().sub(A),l=d.length(),g=new THREE.CylinderGeometry(r,r*.85,l,7);
+    const q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),d.clone().normalize());L.push([g,new THREE.Matrix4().compose(A.clone().addScaledVector(d,.5),q,new THREE.Vector3(1,1,1))]);
+    f.add(new THREE.IcosahedronGeometry(r*1.1,0),b);return f},
+  build(){const pos=[],nor=[];for(const[g0,m]of L){const g=(g0.index?g0.toNonIndexed():g0.clone());g.applyMatrix4(m);
+      pos.push(...g.attributes.position.array);nor.push(...g.attributes.normal.array)}
+    const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));G.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));G.computeBoundingSphere();return G}};
+  // pedestal
+  f.lat([[0,0],[.3,0],[.3,.04],[.27,.065],[.22,.075],[0,.075]],16);return f}
+const CH={
+  P:()=>{const f=fig();// foot soldier: helmet, tunic, round shield on the back
+    f.limb([.06,.075,0],[.06,.25,0],.042).limb([-.06,.075,0],[-.06,.25,0],.042);
+    f.lat([[0,.22],[.13,.22],[.12,.3],[.1,.42],[.11,.47],[0,.48]],10);
+    f.cyl(.115,.12,.035,.29);
+    f.limb([.12,.44,0],[.15,.3,.06],.034).limb([-.12,.44,0],[-.15,.3,.06],.034);
+    f.cyl(.04,.045,.04,.47).ball(.088,[0,.565,0]);
+    f.add(new THREE.SphereGeometry(.098,10,6,0,Math.PI*2,0,Math.PI/2),[0,.585,0]).cyl(.125,.125,.016,.58).add(new THREE.ConeGeometry(.022,.1,6),[0,.71,0]);
+    f.add(new THREE.CylinderGeometry(.11,.11,.025,12),[0,.38,-.13],[Math.PI/2,0,0]);
+    return f.build()},
+  N:()=>{const f=fig();// mounted knight on a horse
+    f.ball(1,[0,.43,0],[.13,.14,.27],1);
+    for(const[x,z]of[[.075,.16],[-.075,.16],[.075,-.15],[-.075,-.15]])f.limb([x,.42,z],[x,.08,z+(z>0?.03:-.02)],.034);
+    f.limb([0,.5,.18],[0,.7,.3],.07);f.ball(1,[0,.72,.36],[.065,.075,.13],1);
+    f.add(new THREE.ConeGeometry(.025,.08,5),[.035,.8,.3]).add(new THREE.ConeGeometry(.025,.08,5),[-.035,.8,.3]);
+    f.add(new THREE.BoxGeometry(.03,.16,.2),[0,.64,.2],[.7,0,0]);
+    f.limb([0,.48,-.25],[0,.28,-.34],.035);
+    // rider
+    f.lat([[0,.52],[.1,.52],[.09,.64],[.1,.72],[0,.74]],10,[0,0,-.04]);
+    f.limb([.08,.56,-.04],[.12,.42,.04],.03).limb([-.08,.56,-.04],[-.12,.42,.04],.03);
+    f.limb([.09,.7,-.04],[.13,.6,.1],.03).limb([-.09,.7,-.04],[-.13,.6,.1],.03);
+    f.ball(.075,[0,.81,-.04]).cyl(.082,.08,.1,.79,0,-.04,10);
+    f.add(new THREE.BoxGeometry(.02,.16,.14),[0,.95,-.08],[-.3,0,0]);
+    return f.build()},
+  B:()=>{const f=fig();// robed sage with a tall pointed hat and beard
+    f.lat([[0,.07],[.22,.07],[.17,.3],[.12,.55],[.12,.66],[.07,.7],[0,.7]],12);
+    f.limb([.12,.64,0],[.17,.44,.08],.045).limb([-.12,.64,0],[-.17,.44,.08],.045);
+    f.ball(.05,[.17,.42,.09]).ball(.05,[-.17,.42,.09]);
+    f.ball(.088,[0,.77,0]);f.add(new THREE.ConeGeometry(.06,.15,6),[0,.66,.07],[Math.PI-.35,0,0]);
+    f.cyl(.13,.13,.02,.82);f.add(new THREE.ConeGeometry(.1,.26,10),[0,.96,0],[-.15,0,0]);f.ball(.03,[0,1.08,-.03],null,0);
+    return f.build()},
+  R:()=>{const f=fig();// living tower guardian
+    f.limb([.08,.075,0],[.08,.18,0],.06).limb([-.08,.075,0],[-.08,.18,0],.06);
+    f.cyl(.19,.22,.46,.16,0,0,8);f.cyl(.23,.2,.06,.62,0,0,8);
+    for(let i=0;i<8;i++){const a=i*Math.PI/4+Math.PI/8;f.add(new THREE.BoxGeometry(.08,.1,.06),[Math.sin(a)*.19,.73,Math.cos(a)*.19],[0,a,0])}
+    f.ball(.035,[.07,.52,.19],null,0).ball(.035,[-.07,.52,.19],null,0);
+    f.add(new THREE.BoxGeometry(.1,.03,.03),[0,.43,.2]);
+    f.limb([.2,.5,0],[.3,.3,.05],.055).limb([-.2,.5,0],[-.3,.3,.05],.055);f.ball(.07,[.3,.28,.05],null,0).ball(.07,[-.3,.28,.05],null,0);
+    return f.build()},
+  Q:()=>{const f=fig();// queen in a bell gown with a tall crown
+    f.lat([[0,.07],[.26,.07],[.24,.14],[.17,.34],[.1,.52],[.085,.58],[.11,.72],[.06,.76],[0,.76]],14);
+    f.ball(.055,[.11,.72,0]).ball(.055,[-.11,.72,0]);
+    f.limb([.12,.7,0],[.17,.5,.06],.03).limb([-.12,.7,0],[-.17,.5,.06],.03);
+    f.cyl(.035,.04,.06,.76);f.ball(.085,[0,.87,0]);f.ball(.055,[0,.9,-.08]);
+    f.lat([[.075,0],[.1,.08],[0,.08]],10,[0,.93,0]);
+    for(let i=0;i<7;i++){const a=i*Math.PI*2/7;f.add(new THREE.ConeGeometry(.02,.09,4),[Math.sin(a)*.085,1.05,Math.cos(a)*.085])}
+    f.add(new THREE.OctahedronGeometry(.05,0),[0,1.12,0],null,[1,1.5,1]);
+    return f.build()},
+  K:()=>{const f=fig();// king with cape, beard, crown and cross
+    f.lat([[0,.07],[.25,.07],[.21,.3],[.15,.6],[.14,.78],[.17,.86],[.1,.9],[0,.9]],14);
+    f.add(new THREE.CylinderGeometry(.19,.27,.82,12,1,true,Math.PI*.55,Math.PI*.9),[0,.48,-.01]);
+    f.ball(.06,[.15,.85,0]).ball(.06,[-.15,.85,0]);
+    f.limb([.16,.83,0],[.19,.6,.08],.038).limb([-.16,.83,0],[-.19,.6,.08],.038);
+    f.cyl(.04,.045,.06,.9);f.ball(.095,[0,1.02,0]);f.add(new THREE.ConeGeometry(.07,.16,6),[0,.92,.06],[Math.PI-.3,0,0]);
+    f.cyl(.1,.09,.08,1.08,0,0,10);
+    for(let i=0;i<5;i++){const a=i*Math.PI*2/5;f.add(new THREE.ConeGeometry(.022,.08,4),[Math.sin(a)*.09,1.19,Math.cos(a)*.09])}
+    f.add(new THREE.BoxGeometry(.045,.17,.045),[0,1.28,0]).add(new THREE.BoxGeometry(.13,.045,.045),[0,1.31,0]);
+    return f.build()}
 };
-for(let i=0;i<6;i++){const a=i*Math.PI/3;GEO.R.push({g:box(.12,.13,.1),p:[Math.cos(a)*.205,.8,Math.sin(a)*.205],r:[0,-a,0]})}
-for(let i=0;i<8;i++){const a=i*Math.PI/4;GEO.Q.push({g:new THREE.OctahedronGeometry(.045,0),p:[Math.cos(a)*.2,1.1,Math.sin(a)*.2]})}
-{
-  const s=new THREE.Shape();
-  s.moveTo(-.2,.22);s.lineTo(.22,.22);s.quadraticCurveTo(.2,.38,.08,.5);s.lineTo(.26,.58);s.quadraticCurveTo(.41,.64,.37,.74);
-  s.lineTo(.3,.8);s.quadraticCurveTo(.18,.86,.12,.92);s.lineTo(.08,1.03);s.lineTo(0,.95);s.lineTo(-.07,1.0);
-  s.quadraticCurveTo(-.25,.9,-.27,.66);s.quadraticCurveTo(-.28,.42,-.2,.22);
-  const g=new THREE.ExtrudeGeometry(s,{depth:.22,bevelEnabled:true,bevelThickness:.05,bevelSize:.04,bevelSegments:3,curveSegments:10});
-  g.translate(0,0,-.11);GEO.N.push({g});
-}
+const GEO={};for(const k in CH){const g=CH[k]();g.scale(1.12,1,1.12);GEO[k]=[{g}]}
+const faceOf=c=>(c[0]==='w'?Math.PI:0)+(c[1]==='N'?(c[0]==='w'?-1:1)*1.15:0);
 // twinkles on the crystal
 const starT=tex(cnv(128,128,(x,w,h)=>{const g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.12,'rgba(255,255,255,.7)');g.addColorStop(.35,'rgba(200,225,255,.12)');g.addColorStop(1,'rgba(200,225,255,0)');x.fillStyle=g;x.fillRect(0,0,w,h);
   x.fillStyle='#fff';for(const[a,l]of[[0,62],[Math.PI/2,62],[Math.PI/4,30],[-Math.PI/4,30]]){x.save();x.translate(64,64);x.rotate(a);x.beginPath();x.moveTo(-l,0);x.quadraticCurveTo(0,-2.4,l,0);x.quadraticCurveTo(0,2.4,-l,0);x.fill();x.restore()}}));
@@ -562,10 +620,10 @@ function stepGlints(t,dt){
 function makePiece(code){
   const grp=new THREE.Group();
   for(const part of GEO[code[1]]){const m=new THREE.Mesh(part.g,MAT[code[0]]);if(part.p)m.position.set(...part.p);if(part.r)m.rotation.set(...part.r);m.castShadow=m.receiveShadow=true;m.renderOrder=1;
-    const bk=new THREE.Mesh(part.g,BACK[code[0]]);bk.userData.back=1;bk.renderOrder=0;m.add(bk);const ln=new THREE.LineSegments(edgesOf(part.g),EDGE[code[0]]);ln.renderOrder=3;m.add(ln);grp.add(m)}
-  const c=new THREE.Mesh(GEO[code[1]][0].g,GLOW[code[0]]);c.scale.set(.62,.88,.62);c.position.y=.04;c.userData.core=1;c.renderOrder=2;grp.add(c);
+    const bk=new THREE.Mesh(part.g,BACK[code[0]]);bk.userData.back=1;bk.renderOrder=0;m.add(bk);const ln=new THREE.LineSegments(edgesOf(part.g),EDGE[code[0]]);ln.renderOrder=3;ln.raycast=bk.raycast=()=>{};m.add(ln);grp.add(m)}
+  const c=new THREE.Mesh(GEO[code[1]][0].g,GLOW[code[0]]);c.scale.set(.62,.88,.62);c.position.y=.04;c.userData.core=1;c.renderOrder=2;c.raycast=()=>{};grp.add(c);
   grp.userData.k=code;
-  if(code[1]==='N')grp.rotation.y=code[0]==='w'?.55:Math.PI+.55;
+  grp.rotation.y=faceOf(code);
   return grp;
 }
 const pieceG=new THREE.Group(),graveG=new THREE.Group();scene.add(pieceG,graveG);
@@ -815,7 +873,7 @@ async function combat(m,by,o,v,cs,gi){
   const range=ak==='B'?Math.min(1.9,len):ak==='N'?len:.66;
   const P=V.clone().addScaledVector(d,-range),yaw=Math.atan2(d.x,d.z);
   const vm=MAT[m.cap[0]].clone();v.traverse(x=>{if(x.isMesh&&!x.userData.core&&!x.userData.back)x.material=vm});
-  const ra=makeRig(ak,false),rv=makeRig(m.cap[1],true);ra.rotation.y=yaw;rv.rotation.y=yaw+Math.PI;
+  const ra=makeRig(ak,false),rv=makeRig(m.cap[1],true);ra.rotation.y=yaw;rv.rotation.y=yaw+Math.PI;o.userData.face=yaw;v.userData.face=yaw+Math.PI;
   scene.add(ra,rv);rigs.push([ra,o],[rv,v]);
   focus.pt.copy(A0).lerp(V,.6);focus.pt.y=.45;focus.goal=1;
   banner(PN[ak]+' '+NM[by]+' · '+SKN[ak]);
@@ -884,6 +942,7 @@ function frame(now){
   const dt=Math.min(.05,(now-(prevT||now))/1000);prevT=now;
   stepT(now);stepActs(dt*1000);stepSparks(dt*speed);stepDebris(dt*speed);
   for(const[r,o]of rigs)r.position.copy(o.position);
+  for(const o of pieceG.children){const u=o.userData;if(!u.k)continue;const goal=fights&&u.face!=null?u.face:faceOf(u.k);if(!fights)u.face=null;let d=goal-o.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));o.rotation.y+=d*(RM?1:.15)}
   flash.intensity*=.85;focus.amt+=(focus.goal-focus.amt)*(RM?1:.12);
   if(!RM)stepLeaves(now/1000,dt);stepScene(now/1000,RM?0:dt);if(!RM)stepGlints(now/1000,dt);
   const busyO=o=>tweens.some(t=>t.o===o);
