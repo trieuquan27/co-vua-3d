@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Cờ vua</title>
-<meta name="claude:search" content="Cờ vua 3D toàn màn hình chơi ngay trên trình duyệt, menu cài đặt trượt ra từ cạnh trái, ẩn hiện bằng tay nắm hoặc phím M; hết ván hiện thông báo thắng, thua hoặc hòa rồi tự sang ván mới: bàn cờ nhựa trắng xanh đặt trên bàn đá công viên, nắng xuyên qua tán lá, quân cờ tiện tròn bóng loáng. Đấu với máy ba mức Dễ, Vừa, Khó hoặc hai người chung một máy; chạm hoặc kéo quân, có đi lại, gợi ý, xoay bàn, đổi góc nhìn, phóng to thu nhỏ và chơi toàn màn hình. Quân cờ rơi nảy xuống bàn khi bắt đầu, lá vàng rơi, vua đổ khi bị chiếu hết. Khi ăn quân, mỗi loại quân có vũ khí và tuyệt chiêu riêng: Tốt đâm liên hoàn, Mã phi thương, Tượng cầu lửa, Xe địa chấn, Hậu song kiếm, Vua gọi cột sáng. 3D chess game against the computer.">
+<meta name="claude:search" content="Cờ vua 3D toàn màn hình chơi ngay trên trình duyệt, menu cài đặt trượt ra từ cạnh trái, ẩn hiện bằng tay nắm hoặc phím M; hết ván hiện thông báo thắng, thua hoặc hòa rồi tự sang ván mới: bàn cờ nhựa trắng xanh đặt trên bàn đá công viên, nắng xuyên qua tán lá, quân cờ tiện tròn bóng loáng. Đấu với máy ba mức Dễ, Vừa, Khó hoặc hai người chung một máy; chạm hoặc kéo quân, có đi lại, gợi ý, xoay bàn, đổi góc nhìn, phóng to thu nhỏ và chơi toàn màn hình. Quân cờ rơi nảy xuống bàn khi bắt đầu, lá vàng rơi, vua đổ khi bị chiếu hết. Khi ăn quân, mỗi loại quân có vũ khí và tuyệt chiêu riêng: Tốt đâm liên hoàn, Mã phi thương, Tượng cầu lửa, Xe địa chấn, Hậu song kiếm, Vua gọi cột sáng. Quân bị ăn vỡ tan thành mảnh. 3D chess game against the computer.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Be+Vietnam+Pro:wght@400;500;700&family=Noto+Sans+Symbols+2&display=swap" rel="stylesheet">
@@ -312,7 +312,7 @@ scene.background=new THREE.Color(0x2a2e22);scene.fog=new THREE.Fog(0x2a2e22,26,4
 const cam=new THREE.PerspectiveCamera(34,1,.1,200);
 if(R){
   R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
-  R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=.9;
+  R.localClippingEnabled=true;R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=.9;
 }
 function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function cnv(w,h,fn){const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);return c}
@@ -420,7 +420,7 @@ function stepT(now){
     if(k>=1){tweens.splice(i,1);if(t.done)t.done()}}
 }
 function syncAll(intro){
-  tweens.length=0;bobO=null;acts.length=0;for(const[r]of rigs.slice())unrig(r);fights=0;speed=1;focus.goal=0;banner();pieceG.clear();graveG.clear();meshAt=Array(64).fill(null);
+  tweens.length=0;bobO=null;acts.length=0;for(const[r]of rigs.slice())unrig(r);for(const ob of debris)scene.remove(ob);debris.length=0;fights=0;speed=1;focus.goal=0;banner();pieceG.clear();graveG.clear();meshAt=Array(64).fill(null);
   cur().b.forEach((p,q)=>{if(!p)return;const o=makePiece(p);o.position.copy(sqPos(q));o.userData.sq=q;pieceG.add(o);meshAt[q]=o});
   const n={w:0,b:0};
   for(const x of g.log)if(x.m.cap){const by=x.m.p[0],o=makePiece(x.m.cap);o.position.copy(gravePos(by,n[by]++));o.scale.setScalar(.78);graveG.add(o)}
@@ -438,6 +438,11 @@ function animate(m,by){
     render()};
   if(v){delete v.userData.sq;const i=g.log.filter(x=>x.m.cap&&x.m.p[0]===by).length-1;
     if(g.fight&&!RM){combat(m,by,o,v,cs,i).then(fin);return}
+    if(!RM){const dir=sqPos(cs).sub(o.position).setY(0).normalize();fights++;
+      tw(o,sqPos(m.to),m.p[1]==='N'?.9:.28,380,fin);
+      wait(m.p[1]==='N'?300:250).then(async()=>{shatter(v,dir,'knock',m.cap[0],m.cap[1],false);pieceG.remove(v);v.visible=false;shake=.12;
+        await wait(650);await toGrave(v,m.cap[0],by,i);fights--;if(!fights)speed=1});
+      return}
     pieceG.remove(v);graveG.add(v);v.scale.setScalar(.78);tw(v,gravePos(by,i),1.5,620,null,{spin:Math.PI*2})}
   tw(o,sqPos(m.to),m.p[1]==='N'?.9:.28,380,fin);
 }
@@ -585,31 +590,62 @@ const SKILL={
     return'vanish'}
 };
 function stepIn(c,T){const{o,ra}=c,F=o.position.clone();return run(320,k=>{const e=ease(k);o.position.lerpVectors(F,T,e);o.position.y=F.y*(1-e)+Math.sin(k*Math.PI)*.15;ra.scale.setScalar(Math.max(.001,1-e))})}
-async function finish(c,how,by,gi,T){
-  const{v,rv,V,d,vm}=c;
-  if(how!=='vanish'){vm.emissive.setHex(how==='burn'?0xff6a00:0xff2a10);vm.emissiveIntensity=1.4}
-  await wait(110);
-  const S0=v.position.clone();
-  if(how==='crush'){await run(140,k=>{v.scale.set(1+.3*k,1-.65*k,1+.3*k)});await wait(220)}
-  if(how==='vanish'){
-    await run(700,k=>{v.position.y=S0.y+k*1.2;v.scale.setScalar(Math.max(.001,1-k));vm.emissive.setHex(0xffd75a);vm.emissiveIntensity=2*k;rv.scale.setScalar(Math.max(.001,1-k*2));
-      if(Math.random()<.5)burst(v.position.clone().setY(v.position.y+.4),2,{m:'gold',g:'b',sp:.15,up:.4,gr:-1,life:.8})});
-    unrig(rv);pieceG.remove(v);graveG.add(v);focus.goal=0;banner();
-    v.position.copy(gravePos(by,gi));
-    await Promise.all([run(400,k=>{v.scale.setScalar(Math.max(.001,.78*ease(k)));vm.emissiveIntensity=2*(1-k)}),stepIn(c,T)]);
-  }else{
-    const far=how==='burn'||c.ak==='N'?1.8:1.1,kb=V.clone().addScaledVector(d,far),sc0=v.scale.clone(),ONE=new THREE.Vector3(1,1,1);
-    await run(420,k=>{v.position.lerpVectors(S0,kb,k);v.position.y=Math.sin(k*Math.PI)*(how==='burn'?1.4:.8);v.rotation.x=k*3.6;vm.emissiveIntensity=1.4*(1-k);v.scale.lerpVectors(sc0,ONE,k);
-      rv.scale.setScalar(Math.max(.001,1-k*1.5));
-      if(how==='burn'&&Math.random()<.6)burst(v.position.clone().setY(v.position.y+.4),1,{m:'fire',g:'b',sp:.1,up:.3,gr:-1,life:.5})});
-    unrig(rv);pieceG.remove(v);graveG.add(v);focus.goal=0;banner();
-    const G0=v.position.clone(),GP=gravePos(by,gi),rx=v.rotation.x,rT=Math.ceil(rx/(Math.PI*2))*Math.PI*2;
-    await Promise.all([
-      run(620,k=>{const e=ease(k);v.position.lerpVectors(G0,GP,e);v.position.y+=Math.sin(k*Math.PI)*1.4;v.rotation.x=rx+(rT-rx)*e;v.scale.setScalar(1-.22*e)}),
-      stepIn(c,T)]);
+const debris=[],SHG=[new THREE.DodecahedronGeometry(1,0),new THREE.TetrahedronGeometry(1,0),new THREE.OctahedronGeometry(1,0)];
+const R3=s=>new THREE.Vector3((Math.random()-.5)*s,(Math.random()-.5)*s,(Math.random()-.5)*s);
+function addDebris(ob,o){ob.userData.d=Object.assign({v:new THREE.Vector3(),w:new THREE.Vector3(),t:0,life:2,fade:.5,r:.05,gr:9},o);scene.add(ob);debris.push(ob)}
+function stepDebris(dt){
+  for(let i=debris.length-1;i>=0;i--){const ob=debris[i],u=ob.userData.d;u.t+=dt;
+    u.v.y-=u.gr*dt;ob.position.addScaledVector(u.v,dt);ob.rotation.x+=u.w.x*dt;ob.rotation.y+=u.w.y*dt;ob.rotation.z+=u.w.z*dt;
+    if(u.gr>0&&ob.position.y<u.r){ob.position.y=u.r;if(u.v.y<0)u.v.y=-u.v.y*.32;u.v.x*=.7;u.v.z*=.7;u.w.multiplyScalar(.6)}
+    const f=u.t>u.life-u.fade?Math.max(0,(u.life-u.t)/u.fade):1;
+    if(u.crumble)ob.scale.y=Math.max(.001,1-u.t/u.life);
+    if(u.s0)ob.scale.setScalar(Math.max(.001,u.s0*f));
+    if(u.mats)for(const m of u.mats)m.opacity=f;
+    if(u.planes){ob.updateMatrixWorld(true);for(const[p,l]of u.planes)p.copy(l).applyMatrix4(ob.matrixWorld)}
+    if(u.t>=u.life){scene.remove(ob);debris.splice(i,1);if(u.mats)u.mats.forEach(m=>m.dispose())}}
+}
+function shatter(v,dir,how,col,kind,fast){
+  const h=H[kind]||1,base=v.position.clone().setY(0),sp=how==='burn'?1.6:how==='crush'?.7:fast?1.5:1;
+  const mk=()=>{const m=MAT[col].clone();m.transparent=true;m.side=THREE.DoubleSide;m.clipShadows=true;
+    if(how==='burn'){m.emissive.setHex(0xff5a00);m.emissiveIntensity=.9}else if(how==='vanish'){m.emissive.setHex(0xffc040);m.emissiveIntensity=.8}return m};
+  if(how!=='crush'){
+    const cutY=h*(.38+Math.random()*.18),a=Math.random()*6.28,n=new THREE.Vector3(Math.sin(a)*.6,1,Math.cos(a)*.6).normalize(),p0=new THREE.Vector3(0,cutY,0);
+    for(const side of[1,-1]){
+      const g=new THREE.Group(),mat=mk(),nn=n.clone().multiplyScalar(side),lp=new THREE.Plane(nn,-nn.dot(p0)),wp=lp.clone();
+      mat.clippingPlanes=[wp];
+      for(const ch of v.children){const cm=new THREE.Mesh(ch.geometry,mat);cm.position.copy(ch.position);cm.rotation.copy(ch.rotation);cm.castShadow=true;g.add(cm)}
+      g.position.copy(v.position);g.rotation.copy(v.rotation);g.scale.copy(v.scale);
+      if(side===1)addDebris(g,{v:dir.clone().multiplyScalar(1.4*sp).add(new THREE.Vector3(0,how==='vanish'?1.2:2.6,0)),w:R3(9),life:1.4,fade:.5,r:-cutY*.5,planes:[[wp,lp]],mats:[mat],gr:how==='vanish'?-1.2:9});
+      else addDebris(g,{life:.9,fade:.5,gr:0,planes:[[wp,lp]],mats:[mat],crumble:true});
+    }
   }
-  v.rotation.x=0;v.scale.setScalar(.78);v.traverse(x=>{if(x.isMesh)x.material=MAT[c.cap]});vm.dispose();
-  unrig(c.ra);fights--;if(!fights)speed=1;
+  const sm=mk();sm.transparent=false;sm.clippingPlanes=null;sm.clipShadows=false;
+  const N=how==='crush'?48:32;
+  for(let i=0;i<N;i++){const s=new THREE.Mesh(SHG[i%3],sm),sz=.035+Math.random()*.08;s.castShadow=true;
+    s.position.set(base.x+(Math.random()-.5)*.4,.08+Math.random()*h*(how==='crush'?.35:.85),base.z+(Math.random()-.5)*.4);
+    const out=new THREE.Vector3(s.position.x-base.x,0,s.position.z-base.z).normalize();
+    addDebris(s,{v:out.multiplyScalar((.8+Math.random()*1.6)*sp).addScaledVector(dir,1.1*sp).add(new THREE.Vector3(0,1+Math.random()*2.5*(how==='crush'?.5:1),0)),
+      w:R3(14),life:1.6+Math.random()*.7,fade:.45,r:sz*.7,s0:sz,gr:how==='vanish'?-.8:9})}
+  run(2600,()=>{}).then(()=>sm.dispose());
+  burst(base.clone().setY(.15),16,{m:'dust',g:'b',sp:.5,up:.3,gr:2,life:.8,grow:1.6});
+  if(how==='vanish')burst(base.clone().setY(.5),30,{m:'gold',g:'b',sp:.4,up:.6,gr:-1,life:.9});
+  if(how==='burn')burst(base.clone().setY(.5),24,{m:'fire',g:'b',sp:.6,up:.6,gr:-1,life:.6,grow:1});
+  noise(.22,2200,1.1);noise(.45,700,.9);
+}
+async function toGrave(v,col,by,gi){
+  v.traverse(x=>{if(x.isMesh)x.material=MAT[col]});v.rotation.x=0;v.rotation.z=0;
+  v.position.copy(gravePos(by,gi));v.scale.setScalar(.001);graveG.add(v);v.visible=true;
+  await run(380,k=>v.scale.setScalar(Math.max(.001,.78*ease(k))));
+}
+async function finish(c,how,by,gi,T){
+  const{v,rv,d,vm}=c;
+  vm.emissive.setHex(how==='burn'?0xff6a00:how==='vanish'?0xffd75a:0xff2a10);vm.emissiveIntensity=1.3;
+  await wait(110);
+  if(how==='crush'){await run(140,k=>{v.scale.set(1+.3*k,1-.65*k,1+.3*k)});await wait(120)}
+  unrig(rv);shatter(v,d,how,c.cap,c.vk,c.ak==='N');pieceG.remove(v);v.visible=false;
+  focus.goal=0;banner();
+  await Promise.all([(async()=>{await wait(700);await toGrave(v,c.cap,by,gi)})(),stepIn(c,T)]);
+  vm.dispose();unrig(c.ra);fights--;if(!fights)speed=1;
 }
 async function combat(m,by,o,v,cs,gi){
   fights++;speed=1;
@@ -622,7 +658,7 @@ async function combat(m,by,o,v,cs,gi){
   scene.add(ra,rv);rigs.push([ra,o],[rv,v]);
   focus.pt.copy(A0).lerp(V,.6);focus.pt.y=.45;focus.goal=1;
   banner(PN[ak]+' '+NM[by]+' · '+SKN[ak]);
-  const c={o,v,ra,rv,V,P,d,yaw,vm,A0,ak,cap:m.cap[0]};
+  const c={o,v,ra,rv,V,P,d,yaw,vm,A0,ak,cap:m.cap[0],vk:m.cap[1]};
   if(ak==='N')await run(300,k=>{const s=Math.min(1,k*2);ra.scale.setScalar(s);rv.scale.setScalar(s)});
   else{const dd=A0.distanceTo(P),hops=Math.max(1,Math.round(dd/.9));
     await run(Math.min(1100,300+dd*170),k=>{const e=ease(k);o.position.lerpVectors(A0,P,e);o.position.y=A0.y*(1-e)+Math.abs(Math.sin(k*Math.PI*hops))*.16;
@@ -685,7 +721,7 @@ ro.observe(stage);
 let prevT=0,bobO=null,mateSq=-1;
 function frame(now){
   const dt=Math.min(.05,(now-(prevT||now))/1000);prevT=now;
-  stepT(now);stepActs(dt*1000);stepSparks(dt*speed);
+  stepT(now);stepActs(dt*1000);stepSparks(dt*speed);stepDebris(dt*speed);
   for(const[r,o]of rigs)r.position.copy(o.position);
   flash.intensity*=.85;focus.amt+=(focus.goal-focus.amt)*(RM?1:.12);
   if(!RM){stepLeaves(now/1000,dt);gobo.position.x=2+Math.sin(now/2900)*.35;gobo.position.z=1+Math.cos(now/3700)*.28}
