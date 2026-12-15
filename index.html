@@ -2,9 +2,9 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Cờ vua</title>
-<meta name="claude:search" content="Cờ vua 3D chơi ngay trên trình duyệt: bàn cờ nhựa trắng xanh đặt trên bàn đá công viên, nắng xuyên qua tán lá, quân cờ tiện tròn bóng loáng. Đấu với máy ba mức Dễ, Vừa, Khó hoặc hai người chung một máy; chạm hoặc kéo quân, có đi lại, gợi ý, xoay bàn, đổi góc nhìn, phóng to thu nhỏ và chơi toàn màn hình. Quân cờ rơi nảy xuống bàn khi bắt đầu, lá vàng rơi, vua đổ khi bị chiếu hết. Khi ăn quân, hai quân cầm kiếm, giáo, khiên lao vào giao chiến có tia lửa và tiếng kim loại. 3D chess game against the computer.">
+<meta name="claude:search" content="Cờ vua 3D toàn màn hình chơi ngay trên trình duyệt, menu cài đặt trượt ra từ cạnh trái: bàn cờ nhựa trắng xanh đặt trên bàn đá công viên, nắng xuyên qua tán lá, quân cờ tiện tròn bóng loáng. Đấu với máy ba mức Dễ, Vừa, Khó hoặc hai người chung một máy; chạm hoặc kéo quân, có đi lại, gợi ý, xoay bàn, đổi góc nhìn, phóng to thu nhỏ và chơi toàn màn hình. Quân cờ rơi nảy xuống bàn khi bắt đầu, lá vàng rơi, vua đổ khi bị chiếu hết. Khi ăn quân, hai quân cầm kiếm, giáo, khiên lao vào giao chiến có tia lửa và tiếng kim loại. 3D chess game against the computer.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Be+Vietnam+Pro:wght@400;500;700&family=Noto+Sans+Symbols+2&display=swap" rel="stylesheet">
@@ -23,16 +23,14 @@ main{max-width:1280px;margin:0 auto;display:grid;grid-template-columns:minmax(0,
 @media(max-width:860px){#stage{height:clamp(360px,min(118vw,72vh),720px)}}
 #cv{display:block;width:100%;height:100%;touch-action:none;cursor:default}
 #tools{position:absolute;top:12px;right:12px;display:flex;gap:8px;z-index:4}
+#ltools button,#close{width:44px;height:44px;border-radius:12px;border:0;background:rgba(18,22,14,.72);color:#fff;display:grid;place-items:center;cursor:pointer;padding:0;flex:none}
+#close{background:#30362a}
+#ltools button:focus-visible,#close:focus-visible{outline:2px solid #fff;outline-offset:2px}
 #tools button{width:44px;height:44px;border-radius:12px;border:0;background:rgba(18,22,14,.72);color:#fff;display:grid;place-items:center;cursor:pointer;padding:0}
 #tools button:hover{background:rgba(18,22,14,.92)}
 #tools button:focus-visible{outline:2px solid #fff;outline-offset:2px}
-#tools .in-full,body.full #tools .out-full{display:none}
-body.full #tools .in-full{display:grid}
-#pill{position:absolute;top:12px;left:12px;z-index:4;display:none;padding:10px 14px;border-radius:12px;background:rgba(18,22,14,.72);font-weight:700;max-width:calc(100% - 260px)}
-body.full #pill{display:block}
-body.full{overflow:hidden}
-body.full #stage{position:fixed;inset:0;height:auto;border-radius:0;z-index:100}
-@media(max-width:600px){#pill{top:64px;max-width:calc(100% - 24px)}}
+#tools .in-full,body.fs #tools .out-full{display:none}
+body.fs #tools .in-full{display:grid}
 #nogl{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:var(--mute)}
 #nogl[hidden]{display:none}
 #promo{position:absolute;inset:0;display:grid;place-items:center;background:rgba(15,18,12,.55);z-index:5}
@@ -77,19 +75,30 @@ button.b:disabled{opacity:.45;cursor:default}
 #moves .n{color:var(--mute);text-align:right}
 #moves .cur{background:var(--cream);color:#1d2417;border-radius:6px;font-weight:700}
 #moves .empty{grid-column:1/-1;color:var(--mute);padding:10px}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{overflow:hidden;background:#2a2e22}
+main{display:block;max-width:none;padding:0;margin:0}
+#stage{position:fixed;inset:0;height:auto!important;border-radius:0;box-shadow:none}
+#tools{top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right))}
+#ltools{position:absolute;z-index:4;top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));display:flex;gap:8px;align-items:center;max-width:calc(100% - 230px)}
+#pill{padding:10px 14px;border-radius:12px;background:rgba(18,22,14,.72);font-weight:700;line-height:1.3}
+.panel{position:fixed;z-index:6;top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));width:min(340px,calc(100% - 24px));overflow:auto;align-content:start;background:rgba(26,30,22,.92);border-color:rgba(255,255,255,.08);box-shadow:0 20px 50px rgba(0,0,0,.5);transition:transform .25s ease,visibility .25s}
+body:not(.menu) .panel{transform:translateX(calc(-100% - 30px));visibility:hidden}
+.ptop{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.ptop h1{font-size:32px}
+@media(min-width:901px){body.menu #ltools{left:376px}body.menu #menuB{display:none}}
+@media(max-width:600px){#ltools{max-width:calc(100% - 24px);top:calc(max(12px,env(safe-area-inset-top)) + 52px)}}
+@media(prefers-reduced-motion:reduce){.panel{transition:none}}
 </style>
 </head>
 <body>
-<header class="band">
-  <h1>Cờ vua</h1>
-  <p>Một ván cờ trên bàn đá công viên. Chạm quân rồi chạm ô, hoặc kéo quân để đi.</p>
-</header>
-<main class="band">
+<main>
   <section id="stage">
     <canvas id="cv" aria-label="Bàn cờ 3D"></canvas>
-    <div id="pill"></div>
+    <div id="ltools"><button id="menuB" aria-label="Mở menu" aria-expanded="false" title="Menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><div id="pill"></div></div>
     <div id="tools">
-      <button id="undo2" class="in-full" aria-label="Đi lại" title="Đi lại"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+      <button id="undo2" aria-label="Đi lại" title="Đi lại"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
       <button id="zout" aria-label="Thu nhỏ" title="Thu nhỏ"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
       <button id="zin" aria-label="Phóng to" title="Phóng to"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
       <button id="fs" aria-label="Toàn màn hình" title="Toàn màn hình"><span class="out-full"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span><span class="in-full"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></span></button>
@@ -97,7 +106,8 @@ button.b:disabled{opacity:.45;cursor:default}
     <div id="nogl" hidden>Trình duyệt này chưa bật WebGL nên không vẽ được bàn cờ 3D.</div>
     <div id="promo" hidden><div role="dialog" aria-label="Chọn quân phong cấp"></div></div>
   </section>
-  <aside class="panel">
+  <aside class="panel" id="panel">
+    <div class="ptop"><h1>Cờ vua</h1><button id="close" aria-label="Đóng menu" title="Đóng menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
     <div class="status"><span id="dot" class="w"></span><div><strong id="st">Đang dựng bàn cờ…</strong><span id="sub"></span></div></div>
     <div class="caps"><div id="capW"></div><div id="capB"></div></div>
     <div class="opts" id="opts">
@@ -519,13 +529,21 @@ function drawBoard(){
 const VIEWS={tilt:{p:[0,11,10.4],t:[0,-.5,.7]},top:{p:[0,17.5,.8],t:[0,0,0]},low:{p:[0,4.6,11.2],t:[0,.5,0]}};
 const focus={amt:0,goal:0,pt:new THREE.Vector3()};
 function camGoal(){
-  const v=VIEWS[g.view]||VIEWS.tilt,s=g.flip?-1:1,a=cam.aspect||1.4,k=Math.min(2,a<1.3?1.3/a:1)*(g.zoom||1);
+  const v=VIEWS[g.view]||VIEWS.tilt,s=g.flip?-1:1,a=effA||1.4,k=Math.min(2,a<1.3?1.3/a:1)*(g.zoom||1);
   const t=new THREE.Vector3(v.t[0]*s,v.t[1],v.t[2]*s),p=new THREE.Vector3(v.p[0]*s,v.p[1],v.p[2]*s);
   const off=p.sub(t).multiplyScalar(k*(1-.68*focus.amt));t.lerp(focus.pt,focus.amt);
   return{p:t.clone().add(off),t};
 }
 const camPos=new THREE.Vector3(),camTgt=new THREE.Vector3();let camInit=false;
-const ro=new ResizeObserver(()=>{if(!R)return;const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()});
+let effA=1.4;
+function fitView(){
+  if(!R)return;const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;
+  R.setSize(w,h,false);cam.aspect=w/h;
+  const off=document.body.classList.contains('menu')&&w>900?376:0;
+  if(off)cam.setViewOffset(w,h,-off/2,0,w,h);else cam.clearViewOffset();
+  effA=(w-off)/h;cam.updateProjectionMatrix();
+}
+const ro=new ResizeObserver(fitView);
 ro.observe(stage);
 let prevT=0,bobO=null,mateSq=-1;
 function frame(now){
@@ -714,14 +732,18 @@ cv.addEventListener('pointercancel',up);
 $('#zin').onclick=()=>setZoom(g.zoom/1.15);
 $('#zout').onclick=()=>setZoom(g.zoom*1.15);
 $('#undo2').onclick=()=>$('#undo').click();
-function exitFull(){document.body.classList.remove('full');if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{})}
 $('#fs').onclick=()=>{
-  if(document.body.classList.contains('full')){exitFull();return}
-  document.body.classList.add('full');
-  try{const p=stage.requestFullscreen&&stage.requestFullscreen();if(p&&p.catch)p.catch(()=>{})}catch(e){}
+  if(document.fullscreenElement){document.exitFullscreen().catch(()=>{});return}
+  const el=document.documentElement;
+  try{const p=el.requestFullscreen&&el.requestFullscreen();if(p&&p.catch)p.catch(()=>{$('#fs').hidden=true})}catch(e){$('#fs').hidden=true}
 };
-document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)document.body.classList.remove('full')});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('full'))exitFull()});
+if(!document.fullscreenEnabled)$('#fs').hidden=true;
+document.addEventListener('fullscreenchange',()=>document.body.classList.toggle('fs',!!document.fullscreenElement));
+function setMenu(o){document.body.classList.toggle('menu',o);$('#menuB').setAttribute('aria-expanded',String(o));fitView();if(o&&innerWidth<=900)$('#close').focus()}
+$('#menuB').onclick=()=>setMenu(true);
+$('#close').onclick=()=>{setMenu(false);$('#menuB').focus()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('menu'))setMenu(false)});
+setMenu(innerWidth>900);
 
 $('#new').onclick=()=>{if(busy||fights)return;audioInit();newGame(true);syncAll(true);render();save();aiTurn()};
 $('#undo').onclick=()=>{
